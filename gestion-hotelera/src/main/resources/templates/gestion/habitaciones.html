@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habitaciones</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header class="navbar">
+        <a class="navbar-brand" th:href="@{/}">Gestión Hotelera</a>
+        <nav class="navbar-links">
+            <a th:href="@{/}">Inicio</a>
+            <a th:href="@{/catalogo}">Catálogo</a>
+            <a th:href="@{/gestion/hoteles}" class="active">Gestión</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
+            <a th:href="@{/perfil}">Mi perfil</a>
+            <a th:href="@{/reservas}">Mis reservas</a>
+        </nav>
+        <div class="navbar-actions">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn-logout">Cerrar sesión</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="page">
+        <div class="page-header">
+            <div>
+                <h1>Habitaciones de <span th:text="${hotel.name}"></span></h1>
+                <p class="subtitle">Gestiona el estado y los datos de cada habitación.</p>
+            </div>
+            <a class="btn" th:href="@{/gestion/hoteles/{id}/habitaciones/nueva(id=${hotel.id})}">Nueva habitación</a>
+        </div>
+
+        <p th:if="${success}" th:text="${success}" style="color:green"></p>
+        <p th:if="${error}" th:text="${error}" style="color:red"></p>
+
+        <table>
+            <thead>
+                <tr><th>Nº</th><th>Tipo</th><th>Capacidad</th><th>Precio/noche</th><th>Estado</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="r : ${rooms}">
+                    <td th:text="${r.number}"></td>
+                    <td th:text="${r.type}"></td>
+                    <td th:text="${r.maxCapacity}"></td>
+                    <td th:text="${r.pricePerNight}"></td>
+                    <td th:text="${r.active} ? 'Activa' : 'Fuera de servicio'"></td>
+                    <td>
+                        <div class="table-actions">
+                            <a th:href="@{/gestion/habitaciones/{id}/editar(id=${r.id})}">Editar</a>
+                            <form th:if="${r.active}" th:action="@{/gestion/habitaciones/{id}/retirar(id=${r.id})}"
+                                  method="post" class="inline-form">
+                                <button type="submit" class="btn-danger">Retirar</button>
+                            </form>
+                            <form th:unless="${r.active}" th:action="@{/gestion/habitaciones/{id}/reactivar(id=${r.id})}"
+                                  method="post" class="inline-form">
+                                <button type="submit" class="btn-success">Reactivar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p class="back-link"><a th:href="@{/gestion/hoteles}">&larr; Volver a hoteles</a></p>
+    </main>
+</body>
+</html>

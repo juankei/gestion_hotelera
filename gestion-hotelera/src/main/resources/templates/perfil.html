@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi perfil</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header class="navbar">
+        <a class="navbar-brand" th:href="@{/}">Gestión Hotelera</a>
+        <nav class="navbar-links">
+            <a th:href="@{/}">Inicio</a>
+            <a th:href="@{/catalogo}">Catálogo</a>
+            <a sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')" th:href="@{/gestion/hoteles}">Gestión</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
+            <a th:href="@{/perfil}" class="active">Mi perfil</a>
+            <a th:href="@{/reservas}">Mis reservas</a>
+        </nav>
+        <div class="navbar-actions">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn-logout">Cerrar sesión</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="page">
+        <div class="page-header">
+            <div>
+                <h1>Mi perfil</h1>
+                <p class="subtitle">Consulta tus datos y actualiza tu contraseña.</p>
+            </div>
+        </div>
+
+        <p th:if="${success}" th:text="${success}" style="color:green"></p>
+
+        <section class="card">
+            <dl class="detail-list">
+                <dt>Nombre</dt>
+                <dd th:text="${user.name}"></dd>
+
+                <dt>Correo</dt>
+                <dd th:text="${user.email}"></dd>
+
+                <dt>Rol</dt>
+                <dd th:text="${user.role}"></dd>
+
+                <dt>Fecha de registro</dt>
+                <dd th:text="${user.registrationDate}"></dd>
+            </dl>
+        </section>
+
+        <section class="card">
+            <h2>Cambiar contraseña</h2>
+
+            <form th:action="@{/perfil/password}" th:object="${changePasswordDTO}" method="post">
+                <div th:if="${#fields.hasGlobalErrors()}">
+                    <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" style="color:red"></p>
+                </div>
+
+                <div class="field">
+                    <label for="currentPassword">Contraseña actual</label>
+                    <input id="currentPassword" type="password" th:field="*{currentPassword}" placeholder="Contraseña actual">
+                    <span th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}" style="color:red"></span>
+                </div>
+
+                <div class="field">
+                    <label for="newPassword">Nueva contraseña</label>
+                    <input id="newPassword" type="password" th:field="*{newPassword}" placeholder="Nueva contraseña">
+                    <span th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}" style="color:red"></span>
+                </div>
+
+                <div class="field">
+                    <label for="confirmPassword">Repite la nueva contraseña</label>
+                    <input id="confirmPassword" type="password" th:field="*{confirmPassword}" placeholder="Repite la nueva">
+                    <span th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" style="color:red"></span>
+                </div>
+
+                <button type="submit">Cambiar contraseña</button>
+            </form>
+        </section>
+
+        <p class="back-link"><a th:href="@{/}">&larr; Volver al inicio</a></p>
+    </main>
+</body>
+</html>

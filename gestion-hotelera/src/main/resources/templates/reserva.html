@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reserva</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header class="navbar">
+        <a class="navbar-brand" th:href="@{/}">Gestión Hotelera</a>
+        <nav class="navbar-links">
+            <a th:href="@{/}">Inicio</a>
+            <a th:href="@{/catalogo}">Catálogo</a>
+            <a sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')" th:href="@{/gestion/hoteles}">Gestión</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
+            <a th:href="@{/perfil}">Mi perfil</a>
+            <a th:href="@{/reservas}" class="active">Mis reservas</a>
+        </nav>
+        <div class="navbar-actions">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn-logout">Cerrar sesión</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="page">
+        <div class="page-header">
+            <div>
+                <h1>Reserva <span th:text="${reservation.id}"></span></h1>
+                <p class="subtitle">Detalle y gestión de la reserva.</p>
+            </div>
+            <span class="badge"
+                  th:classappend="|badge-${#strings.toLowerCase(reservation.status.name())}|"
+                  th:text="${#strings.capitalize(#strings.toLowerCase(reservation.status.name()))}"></span>
+        </div>
+
+        <p th:if="${success}" th:text="${success}" style="color:green"></p>
+        <p th:if="${error}" th:text="${error}" style="color:red"></p>
+
+        <section class="card">
+            <dl class="detail-list">
+                <dt>Hotel</dt>
+                <dd th:text="${hotel.name} + ' (' + ${hotel.location} + ')'"></dd>
+
+                <dt>Habitación</dt>
+                <dd th:text="${reservation.room.number} + ' · ' + ${reservation.room.type}"></dd>
+
+                <dt>Cliente</dt>
+                <dd th:text="${reservation.client.name} + ' (' + ${reservation.client.email} + ')'"></dd>
+
+                <dt>Entrada</dt>
+                <dd th:text="${reservation.checkIn}"></dd>
+
+                <dt>Salida</dt>
+                <dd th:text="${reservation.checkOut}"></dd>
+
+                <dt>Noches</dt>
+                <dd th:text="${reservation.nights}"></dd>
+
+                <dt>Huéspedes</dt>
+                <dd th:text="${reservation.guests}"></dd>
+
+                <dt>Precio por noche</dt>
+                <dd th:text="${reservation.pricePerNight} + ' €'"></dd>
+
+                <dt>Importe total</dt>
+                <dd th:text="${reservation.total} + ' €'"></dd>
+
+                <dt>Fecha de creación</dt>
+                <dd th:text="${reservation.createdAt}"></dd>
+
+                <dt>Estado</dt>
+                <dd th:text="${#strings.capitalize(#strings.toLowerCase(reservation.status.name()))}"></dd>
+            </dl>
+        </section>
+
+        <div class="action-bar" th:if="${reservation.blocksDates()}">
+            <form sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')"
+                  th:if="${reservation.status.name() == 'PENDIENTE'}"
+                  th:action="@{/reservas/{id}/confirmar(id=${reservation.id})}" method="post">
+                <button type="submit">Confirmar reserva</button>
+            </form>
+
+            <form sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')"
+                  th:if="${reservation.status.name() == 'CONFIRMADA'}"
+                  th:action="@{/reservas/{id}/finalizar(id=${reservation.id})}" method="post">
+                <button type="submit" class="btn-success">Finalizar estancia</button>
+            </form>
+
+            <form th:if="${reservation.status.name() == 'PENDIENTE' or reservation.status.name() == 'CONFIRMADA'}"
+                  th:action="@{/reservas/{id}/cancelar(id=${reservation.id})}" method="post">
+                <button type="submit" class="btn-danger">Cancelar reserva</button>
+            </form>
+        </div>
+
+        <section class="card" th:if="${reservation.blocksDates()}">
+            <h2>Cambiar fechas</h2>
+
+            <form th:action="@{/reservas/{id}/fechas(id=${reservation.id})}"
+                  th:object="${datesForm}" method="post">
+                <div class="alert-warning" th:if="${#fields.hasGlobalErrors()}">
+                    <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="checkIn">Nueva fecha de entrada</label>
+                    <input id="checkIn" type="date" th:field="*{checkIn}">
+                    <span th:errors="*{checkIn}" style="color:red"></span>
+                </div>
+
+                <div class="field">
+                    <label for="checkOut">Nueva fecha de salida</label>
+                    <input id="checkOut" type="date" th:field="*{checkOut}">
+                    <span th:errors="*{checkOut}" style="color:red"></span>
+                </div>
+
+                <button type="submit" class="btn-secondary">Actualizar fechas</button>
+            </form>
+        </section>
+
+        <p class="back-link"><a th:href="@{/reservas}">&larr; Volver a mis reservas</a></p>
+    </main>
+</body>
+</html>

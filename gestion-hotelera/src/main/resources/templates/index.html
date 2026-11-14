@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión Hotelera</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header class="navbar">
+        <a class="navbar-brand" th:href="@{/}">Gestión Hotelera</a>
+        <nav class="navbar-links">
+            <a th:href="@{/}" class="active">Inicio</a>
+            <a th:href="@{/catalogo}">Catálogo</a>
+            <a sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')" th:href="@{/gestion/hoteles}">Gestión</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/perfil}">Mi perfil</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/reservas}">Mis reservas</a>
+        </nav>
+        <div class="navbar-actions" sec:authorize="isAuthenticated()">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn-logout">Cerrar sesión</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="page">
+        <h1>Bienvenido a Gestión Hotelera</h1>
+        <p>Consulta las habitaciones disponibles y, si tienes permisos, gestiona hoteles y habitaciones.</p>
+
+        <div class="card-grid">
+            <a class="card" th:href="@{/catalogo}">
+                <h2>Catálogo</h2>
+                <p>Busca habitaciones por hotel, tipo, precio y fechas.</p>
+            </a>
+            <a class="card" sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')" th:href="@{/gestion/hoteles}">
+                <h2>Gestión de hoteles</h2>
+                <p>Administra hoteles y sus habitaciones.</p>
+            </a>
+            <a class="card" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">
+                <h2>Administración</h2>
+                <p>Accede a la zona de administración.</p>
+            </a>
+        </div>
+    </main>
+</body>
+</html>

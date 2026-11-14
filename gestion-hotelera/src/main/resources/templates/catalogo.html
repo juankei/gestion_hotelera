@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header class="navbar">
+        <a class="navbar-brand" th:href="@{/}">Gestión Hotelera</a>
+        <nav class="navbar-links">
+            <a th:href="@{/}">Inicio</a>
+            <a th:href="@{/catalogo}" class="active">Catálogo</a>
+            <a sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')" th:href="@{/gestion/hoteles}">Gestión</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/perfil}">Mi perfil</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/reservas}">Mis reservas</a>
+        </nav>
+        <div class="navbar-actions" sec:authorize="isAuthenticated()">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn-logout">Cerrar sesión</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="page">
+        <div class="page-header">
+            <div>
+                <h1>Catálogo de habitaciones</h1>
+                <p class="subtitle">Encuentra la habitación que mejor se adapte a tu estancia.</p>
+            </div>
+        </div>
+
+        <section class="card filter-card">
+            <form th:action="@{/catalogo}" th:object="${filters}" method="get">
+                <div class="filter-grid">
+                    <div class="field">
+                        <label for="hotelId">Hotel</label>
+                        <select id="hotelId" th:field="*{hotelId}">
+                            <option value="">Todos</option>
+                            <option th:each="h : ${hotels}" th:value="${h.id}" th:text="${h.name}"></option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="type">Tipo</label>
+                        <select id="type" th:field="*{type}">
+                            <option value="">Todos</option>
+                            <option value="SENCILLA">Sencilla</option>
+                            <option value="DOBLE">Doble</option>
+                            <option value="SUITE">Suite</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="guests">Huéspedes</label>
+                        <input id="guests" type="number" th:field="*{guests}" min="1" placeholder="Nº de personas">
+                    </div>
+
+                    <div class="field">
+                        <label for="minPrice">Precio mínimo (€)</label>
+                        <input id="minPrice" type="number" step="0.01" th:field="*{minPrice}" placeholder="Desde">
+                    </div>
+
+                    <div class="field">
+                        <label for="maxPrice">Precio máximo (€)</label>
+                        <input id="maxPrice" type="number" step="0.01" th:field="*{maxPrice}" placeholder="Hasta">
+                    </div>
+
+                    <div class="field">
+                        <label for="checkIn">Entrada</label>
+                        <input id="checkIn" type="date" th:field="*{checkIn}">
+                    </div>
+
+                    <div class="field">
+                        <label for="checkOut">Salida</label>
+                        <input id="checkOut" type="date" th:field="*{checkOut}">
+                    </div>
+
+                    <div class="field">
+                        <label for="sort">Ordenar por precio</label>
+                        <select id="sort" th:field="*{sort}">
+                            <option value="">Sin ordenar</option>
+                            <option value="asc">Precio ascendente</option>
+                            <option value="desc">Precio descendente</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit" class="btn">Buscar</button>
+                    <a class="btn btn-secondary" th:href="@{/catalogo}">Limpiar filtros</a>
+                </div>
+            </form>
+        </section>
+
+        <p th:if="${error}" th:text="${error}" style="color:red"></p>
+
+        <p th:if="${#lists.isEmpty(rooms) and error == null}" class="empty-state">
+            No hay habitaciones que cumplan los filtros.
+        </p>
+
+        <table th:unless="${#lists.isEmpty(rooms)}">
+            <thead>
+                <tr>
+                    <th>Hotel</th><th>Nº</th><th>Tipo</th><th>Capacidad</th><th>Precio/noche</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="rr : ${rooms}">
+                    <td th:text="${rr.hotel.name}"></td>
+                    <td th:text="${rr.room.number}"></td>
+                    <td th:text="${rr.room.type}"></td>
+                    <td th:text="${rr.room.maxCapacity}"></td>
+                    <td th:text="${rr.room.pricePerNight} + ' €'"></td>
+                    <td>
+                        <a class="btn btn-small" th:href="@{/habitaciones/{id}(id=${rr.room.id}, checkIn=${filters.checkIn}, checkOut=${filters.checkOut}, guests=${filters.guests})}">Ver detalle</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p class="back-link"><a th:href="@{/}">&larr; Volver al inicio</a></p>
+    </main>
+</body>
+</html>

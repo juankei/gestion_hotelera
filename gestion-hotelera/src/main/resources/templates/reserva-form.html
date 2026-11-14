@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva reserva</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header class="navbar">
+        <a class="navbar-brand" th:href="@{/}">Gestión Hotelera</a>
+        <nav class="navbar-links">
+            <a th:href="@{/}">Inicio</a>
+            <a th:href="@{/catalogo}">Catálogo</a>
+            <a sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')" th:href="@{/gestion/hoteles}">Gestión</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
+            <a th:href="@{/perfil}">Mi perfil</a>
+            <a th:href="@{/reservas}" class="active">Mis reservas</a>
+        </nav>
+        <div class="navbar-actions">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn-logout">Cerrar sesión</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="page page-narrow">
+        <div class="page-header">
+            <div>
+                <h1>Nueva reserva</h1>
+                <p class="subtitle">Revisa los datos de la habitación y elige las fechas.</p>
+            </div>
+        </div>
+
+        <section class="card">
+            <h2 th:text="${roomResult.hotel.name}">Hotel</h2>
+            <dl class="detail-list">
+                <dt>Habitación</dt>
+                <dd th:text="${roomResult.room.number} + ' · ' + ${roomResult.room.type}"></dd>
+
+                <dt>Ubicación</dt>
+                <dd th:text="${roomResult.hotel.location}"></dd>
+
+                <dt>Capacidad máxima</dt>
+                <dd><span th:text="${roomResult.room.maxCapacity}"></span> huéspedes</dd>
+
+                <dt>Precio por noche</dt>
+                <dd th:text="${roomResult.room.pricePerNight} + ' €'"></dd>
+            </dl>
+        </section>
+
+        <section class="card">
+            <h2>Datos de la estancia</h2>
+
+            <form th:action="@{/reservas}" th:object="${reservationForm}" method="post">
+                <input type="hidden" th:field="*{roomId}">
+
+                <div th:if="${#fields.hasGlobalErrors()}">
+                    <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" style="color:red"></p>
+                </div>
+
+                <div class="field">
+                    <label for="checkIn">Fecha de entrada</label>
+                    <input id="checkIn" type="date" th:field="*{checkIn}">
+                    <span th:errors="*{checkIn}" style="color:red"></span>
+                </div>
+
+                <div class="field">
+                    <label for="checkOut">Fecha de salida</label>
+                    <input id="checkOut" type="date" th:field="*{checkOut}">
+                    <span th:errors="*{checkOut}" style="color:red"></span>
+                </div>
+
+                <div class="field">
+                    <label for="guests">Número de huéspedes</label>
+                    <input id="guests" type="number" th:field="*{guests}"
+                           min="1" th:max="${roomResult.room.maxCapacity}">
+                    <span th:errors="*{guests}" style="color:red"></span>
+                </div>
+
+                <p class="form-note">
+                    El importe total se calcula en el servidor según las noches de estancia y la tarifa vigente.
+                </p>
+
+                <button type="submit">Solicitar reserva</button>
+            </form>
+        </section>
+
+        <p class="back-link"><a th:href="@{/habitaciones/{id}(id=${roomResult.room.id})}">&larr; Volver a la habitación</a></p>
+    </main>
+</body>
+</html>

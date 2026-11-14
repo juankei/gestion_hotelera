@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="auth-page">
+    <h1>Iniciar sesión</h1>
+    <p th:if="${param.error}">Credenciales incorrectas o cuenta desactivada.</p>
+    <p th:if="${param.logout}">Has cerrado sesión.</p>
+    <p th:if="${param.registered}">Cuenta creada. Ya puedes iniciar sesión.</p>
+
+    <form th:action="@{/login}" method="post">
+        <input type="email" name="username" placeholder="Correo" required>
+        <input type="password" name="password" placeholder="Contraseña" required>
+        <button type="submit">Entrar</button>
+    </form>
+
+    <p><a th:href="@{/registro}">Crear cuenta</a></p>
+</body>
+</html>
