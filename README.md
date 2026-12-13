@@ -36,7 +36,7 @@ Hay tres roles (**cliente**, **recepcionista** y **administrador**), y cada uno 
 
 | Catálogo | Mis reservas | Panel de administración |
 |---|---|---|
-| ![Catálogo](docs/catalogo.png) | ![Reservas](docs/reservas.png) | ![Usuarios](docs/admin.png) |
+| ![Catálogo](docs/catalogo.png) | ![Reservas](docs/reservas.png) | ![Usuarios](docs/Usuarios.png) |
 
 ## Puesta en marcha
 
