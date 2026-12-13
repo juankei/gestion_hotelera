@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nueva cuenta</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar('usuarios')}"></div>
+
+    <main class="page">
+        <h1>Nueva cuenta</h1>
+
+        <form th:action="@{/admin/usuarios}" th:object="${adminUserForm}" method="post">
+
+            <div th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" style="color:red"></p>
+            </div>
+
+            <p>
+                <input type="text" th:field="*{name}" placeholder="Nombre">
+                <span th:errors="*{name}" style="color:red"></span>
+            </p>
+            <p>
+                <input type="email" th:field="*{email}" placeholder="Correo">
+                <span th:errors="*{email}" style="color:red"></span>
+            </p>
+            <p>
+                <input type="password" th:field="*{password}" placeholder="Contraseña inicial">
+                <span th:errors="*{password}" style="color:red"></span>
+            </p>
+            <p>
+                Rol:
+                <select th:field="*{role}">
+                    <option value="RECEPCIONISTA">Recepcionista</option>
+                    <option value="ADMIN">Administrador</option>
+                </select>
+                <span th:errors="*{role}" style="color:red"></span>
+            </p>
+            <button type="submit">Crear cuenta</button>
+        </form>
+
+        <p><a th:href="@{/admin/usuarios}">Volver</a></p>
+    </main>
+</body>
+</html>

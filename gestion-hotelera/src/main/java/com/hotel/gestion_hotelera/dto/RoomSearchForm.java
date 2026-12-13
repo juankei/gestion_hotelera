@@ -4,7 +4,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-
+// Formulario para la búsqueda de habitaciones según distintos criterios
 public class RoomSearchForm {
 
     private Integer hotelId;
@@ -12,10 +12,12 @@ public class RoomSearchForm {
     private Integer guests;
     private BigDecimal minPrice;
     private BigDecimal maxPrice;
-
+    // Rango de precios para la búsqueda de habitaciones
+    // Fecha de entrada para la búsqueda de habitaciones
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate checkIn;
 
+    // Fecha de salida para la búsqueda de habitaciones
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate checkOut;
 

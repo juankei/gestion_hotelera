@@ -33,13 +33,16 @@ public class GestionController {
     // Listar hoteles gestionables por el usuario
     @GetMapping("/hoteles")
     public String hotels(Principal principal, Model model) {
+        // Agregar la lista de hoteles gestionables al modelo para la vista
         model.addAttribute("hotels", hotelService.findManageable(principal.getName()));
         return "gestion/hoteles";
     }
     // Crear nuevo hotel
     @GetMapping("/hoteles/nuevo")
     public String newHotel(Model model) {
+        // Preparar el formulario para un nuevo hotel
         model.addAttribute("hotelForm", new HotelForm());
+        // Establecer la acción del formulario para crear un nuevo hotel
         model.addAttribute("action", "/gestion/hoteles");
         return "gestion/hotel-form";
     }
@@ -77,9 +80,7 @@ public class GestionController {
     }
     // Editar habitación existente
     @PostMapping("/hoteles/{id}")
-    public String updateHotel(@PathVariable int id,
-                              @Valid @ModelAttribute("hotelForm") HotelForm form,
-                              BindingResult result, Principal principal, Model model) {
+    public String updateHotel(@PathVariable int id,@Valid @ModelAttribute("hotelForm") HotelForm form,BindingResult result, Principal principal, Model model) {
 
         // Comprobar si el usuario puede gestionar el hotel
         if (result.hasErrors()) {
@@ -96,7 +97,8 @@ public class GestionController {
     // Listar habitaciones de un hotel gestionable por el usuario
     @GetMapping("/hoteles/{hotelId}/habitaciones")
     public String rooms(@PathVariable int hotelId, Principal principal, Model model) {
-        model.addAttribute("hotel", hotelService.getById(hotelId));
+        // Comprobar si el usuario puede gestionar el hotel
+        model.addAttribute("hotel", hotelService.getById(hotelId)); //
         model.addAttribute("rooms", roomService.findByHotel(principal.getName(), hotelId));
         return "gestion/habitaciones";
     }
@@ -113,22 +115,28 @@ public class GestionController {
         return "gestion/habitacion-form";
     }
 
-
+    // Crear nueva habitación (POST)
     @PostMapping("/hoteles/{hotelId}/habitaciones")
-    public String createRoom(@PathVariable int hotelId,
-                             @Valid @ModelAttribute("roomForm") RoomForm form,
-                             BindingResult result, Principal principal, Model model) {
-        form.setHotelId(hotelId);   // el hotel sale de la URL, no de un campo del formulario
-        String action = "/gestion/hoteles/" + hotelId + "/habitaciones";
+    public String createRoom(@PathVariable int hotelId,@Valid @ModelAttribute("roomForm") RoomForm form,BindingResult result, Principal principal, Model model) {
+        // Acción del formulario
+        String action;
+        // el hotel sale de la URL, no de un campo del formulario
+        form.setHotelId(hotelId);   
+        // Preparar la acción del formulario
+        action = "/gestion/hoteles/" + hotelId + "/habitaciones";
+        
         if (!result.hasErrors()) {
             try {
+                // Intentar crear la habitación
                 roomService.create(principal.getName(), form);
                 return "redirect:" + action;
             } catch (ConflictException e) {
                 result.rejectValue("number", "number.duplicate", e.getMessage());
             }
         }
+        // Si hay errores de validación, volver a mostrar el formulario con los errores
         model.addAttribute("action", action);
+        // Añadir el hotelId al modelo para que la vista lo pueda usar
         model.addAttribute("hotelId", hotelId);
         return "gestion/habitacion-form";
     }
@@ -138,6 +146,7 @@ public class GestionController {
         // Comprobar si el usuario puede gestionar la habitación
         Room r = roomService.getForManagement(principal.getName(), id);
         // Rellenar formulario con los datos actuales de la habitación
+        // para que el usuario pueda editarlos
         RoomForm form = new RoomForm();
         // Copiar los datos de la habitación al formulario
         form.setHotelId(r.getHotelId());
@@ -152,11 +161,10 @@ public class GestionController {
         model.addAttribute("hotelId", r.getHotelId());
         return "gestion/habitacion-form";
     }
-    // Actualizar habitación existente
+    // Actualizar habitación existente (POST)
     @PostMapping("/habitaciones/{id}")
-    public String updateRoom(@PathVariable int id,
-                             @Valid @ModelAttribute("roomForm") RoomForm form,
-                             BindingResult result, Principal principal, Model model) {
+    public String updateRoom(@PathVariable int id,@Valid @ModelAttribute("roomForm") RoomForm form,BindingResult result, Principal principal, Model model) {
+        
         // Comprobar si el usuario puede gestionar la habitación actual
         Room current = roomService.getForManagement(principal.getName(), id);
         // Intentar actualizar la habitación si no hay errores de validación
@@ -171,14 +179,16 @@ public class GestionController {
         }
         // Si hay errores de validación, volver a mostrar el formulario con los errores
         model.addAttribute("action", "/gestion/habitaciones/" + id);
+        // Añadir el hotelId al modelo para que la vista lo pueda usar
         model.addAttribute("hotelId", current.getHotelId());
         return "gestion/habitacion-form";
     }
     // Retirar habitación existente
     @PostMapping("/habitaciones/{id}/retirar")
     public String retireRoom(@PathVariable int id, Principal principal, RedirectAttributes redirect) {
+        Room room;
         // comprobar si el usuario puede gestionar la habitación actual
-        Room room = roomService.getForManagement(principal.getName(), id);
+        room = roomService.getForManagement(principal.getName(), id);
         try {
             // Intentar retirar la habitación
             roomService.retire(principal.getName(), id);
@@ -192,10 +202,16 @@ public class GestionController {
 
     @PostMapping("/habitaciones/{id}/reactivar")
     public String reactivateRoom(@PathVariable int id, Principal principal, RedirectAttributes redirect) {
+        Room room;
         // Comprobar si el usuario puede gestionar la habitación actual
-        Room room = roomService.getForManagement(principal.getName(), id);
+        room = roomService.getForManagement(principal.getName(), id);
         // Intentar reactivar la habitación
-        roomService.reactivate(principal.getName(), id);
+        try {
+            roomService.reactivate(principal.getName(), id);
+            redirect.addFlashAttribute("success", "Habitación reactivada");
+        } catch (ConflictException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/gestion/hoteles/" + room.getHotelId() + "/habitaciones";
     }
 }

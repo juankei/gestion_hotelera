@@ -2,28 +2,32 @@ package com.hotel.gestion_hotelera.dto;
 
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
-
+// Formulario para la creación o edición de una habitación
 public class RoomForm {
 
+    // ID del hotel al que pertenece la habitación
     private int hotelId;
 
+    // Número de la habitación
     @NotBlank(message = "El número de habitación es obligatorio")
     private String number;
 
+    // Tipo de habitación (individual, doble, suite, etc.)
     @NotBlank(message = "El tipo es obligatorio")
     private String type;
-
+    // Capacidad máxima de la habitación
     @Min(value = 1, message = "La capacidad mínima es 1")
     @Max(value = 10, message = "La capacidad máxima es 10")
     private int maxCapacity = 1;
-
+    // Precio por noche de la habitación
     @NotNull(message = "El precio es obligatorio")
     @DecimalMin(value = "0.01", message = "El precio debe ser mayor que 0")
     private BigDecimal pricePerNight;
 
+    // Descripción de la habitación
     private String description;
 
-    // genera getters y setters
+    
     public int getHotelId() {
         return hotelId;
     }

@@ -8,22 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-    <header class="navbar">
-        <a class="navbar-brand" th:href="@{/}">Gestión Hotelera</a>
-        <nav class="navbar-links">
-            <a th:href="@{/}">Inicio</a>
-            <a th:href="@{/catalogo}">Catálogo</a>
-            <a th:href="@{/gestion/hoteles}" class="active">Gestión</a>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
-            <a th:href="@{/perfil}">Mi perfil</a>
-            <a th:href="@{/reservas}">Mis reservas</a>
-        </nav>
-        <div class="navbar-actions">
-            <form th:action="@{/logout}" method="post">
-                <button type="submit" class="btn-logout">Cerrar sesión</button>
-            </form>
-        </div>
-    </header>
+    <div th:replace="~{fragments/navbar :: navbar('hoteles')}"></div>
 
     <main class="page">
         <div class="page-header">

@@ -543,7 +543,25 @@ a.btn-small {
 
 /* Filtros del catálogo */
 .filter-card {
+  max-width: 860px;
+  margin: 0 auto 28px;
   padding: 22px;
+}
+
+.filter-card form {
+  margin: 0;
+}
+
+.filter-divider {
+  width: 1px;
+  align-self: stretch;
+  background: var(--border);
+  margin: 0 4px;
+}
+
+.filter-label {
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
 .filter-grid {

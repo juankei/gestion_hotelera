@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<header class="navbar" th:fragment="navbar(active)">
+    <a class="navbar-brand" th:href="@{/}">Gestión Hotelera</a>
+
+    <nav class="navbar-links">
+        <a th:href="@{/}" th:classappend="${active == 'inicio'} ? 'active' : ''">Inicio</a>
+        <a th:href="@{/catalogo}" th:classappend="${active == 'catalogo'} ? 'active' : ''">Catálogo</a>
+
+        <a sec:authorize="isAuthenticated()" th:href="@{/perfil}"
+           th:classappend="${active == 'perfil'} ? 'active' : ''">Mi perfil</a>
+
+        <!-- Personal del hotel: reservas de sus hoteles y gestión de hoteles -->
+        <a sec:authorize="hasAnyRole('RECEPCIONISTA','ADMIN')" th:href="@{/reservas}"
+           th:classappend="${active == 'reservas'} ? 'active' : ''">Reservas</a>
+        <a sec:authorize="hasAnyRole('RECEPCIONISTA','ADMIN')" th:href="@{/gestion/hoteles}"
+           th:classappend="${active == 'hoteles'} ? 'active' : ''">Hoteles</a>
+
+        <!-- Solo administración -->
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/usuarios}"
+           th:classappend="${active == 'usuarios'} ? 'active' : ''">Usuarios</a>
+
+        <!-- Cliente: sus propias reservas -->
+        <a sec:authorize="hasRole('CLIENTE')" th:href="@{/reservas}"
+           th:classappend="${active == 'reservas'} ? 'active' : ''">Mis reservas</a>
+    </nav>
+
+    <div class="navbar-actions">
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit" class="btn-logout">Cerrar sesión</button>
+        </form>
+    </div>
+</header>
+
+</body>
+</html>

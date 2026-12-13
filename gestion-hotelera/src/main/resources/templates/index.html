@@ -8,39 +8,36 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-    <header class="navbar">
-        <a class="navbar-brand" th:href="@{/}">Gestión Hotelera</a>
-        <nav class="navbar-links">
-            <a th:href="@{/}" class="active">Inicio</a>
-            <a th:href="@{/catalogo}">Catálogo</a>
-            <a sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')" th:href="@{/gestion/hoteles}">Gestión</a>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
-            <a sec:authorize="isAuthenticated()" th:href="@{/perfil}">Mi perfil</a>
-            <a sec:authorize="isAuthenticated()" th:href="@{/reservas}">Mis reservas</a>
-        </nav>
-        <div class="navbar-actions" sec:authorize="isAuthenticated()">
-            <form th:action="@{/logout}" method="post">
-                <button type="submit" class="btn-logout">Cerrar sesión</button>
-            </form>
-        </div>
-    </header>
+    <div th:replace="~{fragments/navbar :: navbar('inicio')}"></div>
 
     <main class="page">
         <h1>Bienvenido a Gestión Hotelera</h1>
-        <p>Consulta las habitaciones disponibles y, si tienes permisos, gestiona hoteles y habitaciones.</p>
+        <p>Consulta las habitaciones disponibles y, si tienes permisos, gestiona hoteles y reservas.</p>
 
         <div class="card-grid">
             <a class="card" th:href="@{/catalogo}">
                 <h2>Catálogo</h2>
                 <p>Busca habitaciones por hotel, tipo, precio y fechas.</p>
             </a>
-            <a class="card" sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')" th:href="@{/gestion/hoteles}">
-                <h2>Gestión de hoteles</h2>
-                <p>Administra hoteles y sus habitaciones.</p>
+            <a class="card" sec:authorize="!isAuthenticated()" th:href="@{/login}">
+                <h2>Iniciar sesión</h2>
+                <p>Entra con tu cuenta para reservar y gestionar tus reservas.</p>
             </a>
-            <a class="card" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">
-                <h2>Administración</h2>
-                <p>Accede a la zona de administración.</p>
+            <a class="card" sec:authorize="hasRole('CLIENTE')" th:href="@{/reservas}">
+                <h2>Mis reservas</h2>
+                <p>Consulta, modifica o cancela tus reservas.</p>
+            </a>
+            <a class="card" sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')" th:href="@{/reservas}">
+                <h2>Reservas</h2>
+                <p>Confirma, finaliza o cancela las reservas de tus hoteles.</p>
+            </a>
+            <a class="card" sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')" th:href="@{/gestion/hoteles}">
+                <h2>Hoteles</h2>
+                <p>Administra los hoteles y sus habitaciones.</p>
+            </a>
+            <a class="card" sec:authorize="hasRole('ADMIN')" th:href="@{/admin/usuarios}">
+                <h2>Usuarios</h2>
+                <p>Gestiona las cuentas y asigna hoteles a los recepcionistas.</p>
             </a>
         </div>
     </main>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error del servidor</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar('')}"></div>
+
+    <main class="page">
+        <h1>Algo ha salido mal</h1>
+        <p>Ha ocurrido un error inesperado. Tus datos no se han modificado. Inténtalo de nuevo más tarde.</p>
+        <p><a th:href="@{/}">Volver al inicio</a></p>
+    </main>
+</body>
+</html>

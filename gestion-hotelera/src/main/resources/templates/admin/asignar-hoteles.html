@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Asignar hoteles</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar('usuarios')}"></div>
+
+    <main class="page">
+        <h1>Hoteles de <span th:text="${user.name}"></span></h1>
+
+        <form th:action="@{/admin/usuarios/{id}/hoteles(id=${user.id})}" method="post">
+            <p th:each="h : ${hotels}">
+                <label>
+                    <input type="checkbox" name="hotelIds" th:value="${h.id}"
+                           th:checked="${user.assignedHotelIds.contains(h.id)}">
+                    <span th:text="${h.name}"></span>
+                    (<span th:text="${h.location}"></span>)
+                </label>
+            </p>
+            <button type="submit">Guardar asignaciones</button>
+        </form>
+
+        <p><a th:href="@{/admin/usuarios}">Volver</a></p>
+    </main>
+</body>
+</html>

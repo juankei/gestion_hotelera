@@ -4,41 +4,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mis reservas</title>
+    <title sec:authorize="hasRole('CLIENTE')">Mis reservas</title>
+    <title sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')">Reservas</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-    <header class="navbar">
-        <a class="navbar-brand" th:href="@{/}">Gestión Hotelera</a>
-        <nav class="navbar-links">
-            <a th:href="@{/}">Inicio</a>
-            <a th:href="@{/catalogo}">Catálogo</a>
-            <a sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')" th:href="@{/gestion/hoteles}">Gestión</a>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
-            <a th:href="@{/perfil}">Mi perfil</a>
-            <a th:href="@{/reservas}" class="active">Mis reservas</a>
-        </nav>
-        <div class="navbar-actions">
-            <form th:action="@{/logout}" method="post">
-                <button type="submit" class="btn-logout">Cerrar sesión</button>
-            </form>
-        </div>
-    </header>
+    <div th:replace="~{fragments/navbar :: navbar('reservas')}"></div>
 
     <main class="page">
         <div class="page-header">
             <div>
-                <h1>Mis reservas</h1>
-                <p class="subtitle">Consulta el estado y los detalles de tus reservas.</p>
+                <h1>
+                    <span sec:authorize="hasRole('CLIENTE')">Mis reservas</span>
+                    <span sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')">Reservas</span>
+                </h1>
+                <p class="subtitle" sec:authorize="hasRole('CLIENTE')">
+                    Consulta el estado y los detalles de tus reservas.
+                </p>
+                <p class="subtitle" sec:authorize="hasRole('RECEPCIONISTA')">
+                    Reservas de los hoteles que tienes asignados.
+                </p>
+                <p class="subtitle" sec:authorize="hasRole('ADMIN')">
+                    Todas las reservas de la cadena.
+                </p>
             </div>
-            <a class="btn" th:href="@{/catalogo}">Buscar habitación</a>
+            <a class="btn" sec:authorize="hasRole('CLIENTE')" th:href="@{/catalogo}">Buscar habitación</a>
         </div>
 
         <p th:if="${success}" th:text="${success}" style="color:green"></p>
         <p th:if="${error}" th:text="${error}" style="color:red"></p>
 
         <p th:if="${#lists.isEmpty(reservations)}" class="empty-state">
-            Todavía no tienes reservas. Busca una habitación en el catálogo para empezar.
+            <span sec:authorize="hasRole('CLIENTE')">Todavía no tienes reservas. Busca una habitación en el catálogo para empezar.</span>
+            <span sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')">No hay reservas registradas.</span>
         </p>
 
         <table th:unless="${#lists.isEmpty(reservations)}">
@@ -46,6 +44,7 @@
                 <tr>
                     <th>Hotel</th>
                     <th>Habitación</th>
+                    <th sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')">Cliente</th>
                     <th>Entrada</th>
                     <th>Salida</th>
                     <th>Noches</th>
@@ -59,6 +58,8 @@
                 <tr th:each="r : ${reservations}">
                     <td th:text="${hotelNames.get(r.room.hotelId)}"></td>
                     <td th:text="${r.room.number} + ' · ' + ${r.room.type}"></td>
+                    <td sec:authorize="hasAnyRole('ADMIN', 'RECEPCIONISTA')"
+                        th:text="${r.client.name} + ' (' + ${r.client.email} + ')'"></td>
                     <td th:text="${r.checkIn}"></td>
                     <td th:text="${r.checkOut}"></td>
                     <td th:text="${r.nights}"></td>

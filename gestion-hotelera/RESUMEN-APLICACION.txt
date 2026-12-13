@@ -1,0 +1,245 @@
+========================================================================
+ 1. CREDENCIALES DE PRUEBA
+------------------------------------------------------------------------
+
+Se crean automáticamente al arrancar (config/DataInitializer.java).
+
+ROL             NOMBRE   CORREO               CONTRASEÑA    NOTAS
+--------------  -------  -------------------  ------------  ----------------------------
+ADMIN           Admin    admin@hotel.com      Admin123!     Acceso total
+RECEPCIONISTA   Marta    marta@hotel.com      Recep123!     Solo hotel Mar Azul
+CLIENTE         Carlos   carlos@email.com     Cliente123!   Puede reservar
+CLIENTE         Ana      ana@email.com        Cliente123!   Puede reservar
+CLIENTE         Baja     baja@email.com       Baja123!      Cuenta DESACTIVADA (prueba de login bloqueado)
+
+IMPORTANTE: al reiniciar la aplicación se borran las reservas y los cambios,
+y se vuelven a crear estos usuarios y los datos de ejemplo.
+
+
+------------------------------------------------------------------------
+ 2. QUÉ PUEDE HACER CADA ROL
+------------------------------------------------------------------------
+
+CLIENTE (Carlos / Ana)
+  - Ver el catálogo y el detalle de las habitaciones.
+  - Crear reservas. La reserva nace siempre en estado PENDIENTE.
+  - Ver SOLO sus propias reservas.
+  - Confirmar, cancelar y cambiar las fechas de sus reservas.
+  - Puede hacerlo el mismo día de entrada, pero NO si la estancia ya empezó
+    (fecha de entrada anterior a hoy).
+  - NO puede finalizar una estancia.
+  - NO puede gestionar hoteles, habitaciones ni usuarios.
+  - Puede cambiar su contraseña desde "Mi perfil".
+
+RECEPCIONISTA (Marta)
+  - Ve SOLO las reservas de los hoteles que tiene asignados
+    (Marta solo ve las de Mar Azul).
+  - Puede confirmar, cancelar, finalizar y cambiar fechas de esas reservas.
+  - Ve y edita los hoteles que tiene asignados. NO puede crear hoteles.
+  - Puede crear, editar, retirar y reactivar habitaciones de sus hoteles.
+  - NO puede crear reservas (solo los clientes reservan).
+  - NO puede administrar usuarios.
+  - Si intenta tocar un hotel o habitación que no es suyo: 403.
+
+ADMIN (Admin)
+  - Ve TODAS las reservas.
+  - Puede confirmar, cancelar, finalizar y cambiar fechas de cualquier reserva.
+  - Ve y edita TODOS los hoteles y puede crear hoteles nuevos.
+  - Puede crear, editar, retirar y reactivar cualquier habitación.
+  - Administra usuarios:
+      * Crear cuentas de recepcionista o administrador.
+      * Activar y desactivar cuentas.
+      * Asignar hoteles a los recepcionistas.
+  - NO se pueden borrar reservas: solo cancelar o finalizar.
+  - No puede desactivar al último administrador activo.
+
+RESUMEN RÁPIDO
+  Acción                          CLIENTE   RECEPCIÓN   ADMIN
+  Ver catálogo                      SÍ         SÍ         SÍ
+  Crear reserva                     SÍ         NO         NO
+  Ver sus reservas                  SÍ         -          -
+  Ver reservas de sus hoteles       -          SÍ         -
+  Ver todas las reservas            -          -          SÍ
+  Confirmar / cancelar              SÍ*        SÍ         SÍ
+  Finalizar estancia                NO         SÍ         SÍ
+  Cambiar fechas                    SÍ*        SÍ         SÍ
+  Gestionar hoteles/habitaciones    NO         SÍ**       SÍ
+  Crear hoteles                     NO         NO         SÍ
+  Administrar usuarios              NO         NO         SÍ
+
+  *  Solo sus propias reservas.
+  ** Solo los hoteles que tiene asignados.
+
+
+------------------------------------------------------------------------
+ 3. REGLAS DE NEGOCIO MÁS IMPORTANTES
+------------------------------------------------------------------------
+
+FECHAS
+  - La entrada no puede ser anterior a hoy. El mismo día SÍ se permite.
+  - La salida tiene que ser posterior a la entrada.
+  - Los huéspedes deben estar entre 1 y la capacidad máxima de la habitación.
+
+DISPONIBILIDAD
+  - Solo bloquean fechas las reservas PENDIENTES y CONFIRMADAS.
+  - CANCELADAS y FINALIZADAS no bloquean.
+  - Dos estancias se solapan si: entradaA < salidaB y entradaB < salidaA.
+  - El día de salida queda libre: una reserva del 10 al 15 y otra del 15 al 18
+    NO chocan.
+
+PRECIO
+  - El total SIEMPRE lo calcula el servidor: precio/noche x noches.
+  - Al reservar se congela el precio. Si luego sube la tarifa de la habitación,
+    las reservas antiguas mantienen su precio.
+  - Al cambiar fechas se recalcula el total con el precio congelado.
+
+ESTADOS DE UNA RESERVA
+
+    PENDIENTE ---> CONFIRMADA ---> FINALIZADA
+        |               |
+        +---------------+-----------> CANCELADA
+
+  PENDIENTE   -> puede pasar a CONFIRMADA o CANCELADA.
+  CONFIRMADA  -> puede pasar a FINALIZADA o CANCELADA.
+  CANCELADA   -> estado final.
+  FINALIZADA  -> estado final.
+
+OTRAS PROTECCIONES
+  - Solo los CLIENTE pueden crear reservas.
+  - No se puede retirar una habitación con reservas pendientes o confirmadas
+    cuya salida sea posterior a hoy.
+  - No se puede desactivar al último administrador activo.
+  - Solo se asignan hoteles a usuarios con rol RECEPCIONISTA.
+  - El correo se guarda en minúsculas, sin espacios y no puede repetirse.
+  - La contraseña tiene mínimo 8 caracteres y se guarda con BCrypt.
+  - Una cuenta desactivada no puede iniciar sesión.
+
+
+------------------------------------------------------------------------
+ 4. POR QUÉ SE ORGANIZA ASÍ
+------------------------------------------------------------------------
+
+
+  - controller/web: devuelve páginas Thymeleaf.
+  - controller/api: devuelve JSON.
+  - services: aquí están TODAS las reglas (permisos, fechas, precios, estados).
+  - repository: guarda los datos en mapas ConcurrentHashMap.
+  - model: Hotel, Room, Reservation, User, Role...
+  - dto: formularios y respuestas .
+
+UNA SOLA LÓGICA PARA WEB Y API
+  La API NO reimplementa las reglas: llama a los mismos servicios que la web.
+  Así es imposible que un cliente haga por Postman algo que la web le prohíbe.
+  Si cambia una regla, cambia para las dos entradas a la vez.
+
+SEGURIDAD EN DOS CAPAS
+  1) SecurityConfig: decide qué rutas necesitan login o rol.
+  2) Services: comprueban el permiso concreto sobre el recurso
+     (por ejemplo, que la habitación sea de un hotel asignado al recepcionista).
+  No basta con estar autenticado: hay que tener permiso sobre ese dato.
+
+INTERFAZ ADAPTADA AL ROL
+  Hay una sola barra de navegación (templates/fragments/navbar.html).
+  Muestra enlaces distintos según el rol:
+    CLIENTE       : Inicio - Catálogo - Mi perfil - Mis reservas
+    RECEPCIONISTA : Inicio - Catálogo - Mi perfil - Reservas - Hoteles
+    ADMIN         : Inicio - Catálogo - Mi perfil - Reservas - Hoteles - Usuarios
+  /admin redirige a /admin/usuarios para no duplicar paneles.
+
+DATOS EN MEMORIA
+  Es una práctica: no necesita base de datos ni instalación.
+  La contrapartida es que al reiniciar se pierde todo y se recargan los datos.
+
+SIN BORRADO DE RESERVAS
+  Una reserva no se elimina: se CANCELA o se FINALIZA.
+  Así queda historial y se entiende mejor el ciclo de vida.
+
+
+------------------------------------------------------------------------
+ 5. RUTAS PRINCIPALES DE LA WEB
+------------------------------------------------------------------------
+
+PÚBLICAS
+  GET  /                       Inicio
+  GET  /login                  Formulario de login
+  POST /login                  Autenticación
+  POST /logout                 Cerrar sesión
+  GET  /registro               Registro de cliente
+  POST /registro               Alta de cliente
+  GET  /catalogo               Catálogo con filtros
+  GET  /habitaciones/{id}      Detalle de habitación
+
+RESERVAS (con sesión)
+  GET  /reservas                       Listado según rol
+  GET  /reservas/nueva?roomId=...      Formulario de reserva
+  POST /reservas                       Crear reserva
+  GET  /reservas/{id}                  Detalle
+  POST /reservas/{id}/confirmar        Confirmar
+  POST /reservas/{id}/finalizar        Finalizar (solo personal)
+  POST /reservas/{id}/cancelar         Cancelar
+  POST /reservas/{id}/fechas           Cambiar fechas
+
+PERFIL
+  GET  /perfil                 Datos y cambio de contraseña
+  POST /perfil/password        Guardar nueva contraseña
+
+GESTIÓN (RECEPCIONISTA y ADMIN)
+  GET  /gestion/hoteles
+  GET  /gestion/hoteles/nuevo                    (solo ADMIN)
+  POST /gestion/hoteles                          (solo ADMIN)
+  GET  /gestion/hoteles/{id}/editar
+  POST /gestion/hoteles/{id}
+  GET  /gestion/hoteles/{hotelId}/habitaciones
+  GET  /gestion/hoteles/{hotelId}/habitaciones/nueva
+  POST /gestion/hoteles/{hotelId}/habitaciones
+  GET  /gestion/habitaciones/{id}/editar
+  POST /gestion/habitaciones/{id}
+  POST /gestion/habitaciones/{id}/retirar
+  POST /gestion/habitaciones/{id}/reactivar
+
+ADMINISTRACIÓN (solo ADMIN)
+  GET  /admin                                  Redirige a /admin/usuarios
+  GET  /admin/usuarios
+  GET  /admin/usuarios/nuevo
+  POST /admin/usuarios
+  POST /admin/usuarios/{id}/activar
+  POST /admin/usuarios/{id}/desactivar
+  GET  /admin/usuarios/{id}/hoteles
+  POST /admin/usuarios/{id}/hoteles
+
+
+------------------------------------------------------------------------
+ 6. API REST (RESUMEN)
+------------------------------------------------------------------------
+
+Base: http://localhost:8080/api
+Usa la MISMA sesión que la web. No hay HTTP Basic.
+Todas las rutas /api/** requieren sesión iniciada.
+GET /api/hotels y GET /api/rooms requieren rol ADMIN.
+POST, PUT y DELETE requieren el token CSRF (cabecera X-CSRF-TOKEN).
+
+HOTELES
+  GET    /api/hotels             Lista hoteles activos          (ADMIN)
+  GET    /api/hotels/{id}        Detalle de hotel               (ADMIN)
+  POST   /api/hotels             Crear hotel                    (ADMIN)
+  PUT    /api/hotels/{id}        Editar hotel                   (ADMIN o recepción asignado)
+
+HABITACIONES
+  GET    /api/rooms              Buscar con filtros             (ADMIN)
+  GET    /api/rooms/{id}         Detalle                        (ADMIN)
+  POST   /api/rooms              Crear habitación               (personal con permiso)
+  PUT    /api/rooms/{id}         Editar habitación              (personal con permiso)
+  DELETE /api/rooms/{id}         Retirar habitación             (personal con permiso)
+
+RESERVAS
+  GET    /api/reservations       Lista filtrada por rol         (autenticado)
+  GET    /api/reservations/{id}  Detalle con permiso            (autenticado)
+  POST   /api/reservations       Crear reserva                  (CLIENTE)
+  PUT    /api/reservations/{id}  Cambiar fechas                 (con permiso)
+  DELETE /api/reservations/{id}  Cancelar reserva               (con permiso)
+
+Parámetros de GET /api/rooms:
+  hotelId, type, guests, minPrice, maxPrice, checkIn, checkOut, sort (asc/desc)
+
+
+

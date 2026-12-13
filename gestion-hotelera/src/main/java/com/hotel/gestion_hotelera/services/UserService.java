@@ -141,7 +141,7 @@ public class UserService {
     public List<User> findAll() {
         return userRepository.findAll();
     }
-
+    // Asignar hoteles a un recepcionista, verificando que el usuario tenga el rol adecuado.
     public void setAssignedHotels(int userId, Set<Integer> hotelIds) {
     User user = getById(userId);
     if (user.getRole() != Role.RECEPCIONISTA) {
@@ -150,7 +150,7 @@ public class UserService {
     user.setAssignedHotelIds(new HashSet<>(hotelIds));
     userRepository.save(user);
    }
-    
+    // Verifica que el usuario sea administrador.
     public void requireAdmin(String email) {
     if (getByEmail(email).getRole() != Role.ADMIN) {
         throw new ForbiddenOperationException("Solo un administrador puede hacer esto");

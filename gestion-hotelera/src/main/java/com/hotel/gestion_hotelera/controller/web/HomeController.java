@@ -3,19 +3,20 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class HomeController {
-    
+    // Página de inicio
+
     @GetMapping("/")
     public String home() {
         return "index";
     }
-
+    // Página de login
     @GetMapping("/login")
-public String login() {
-    return "login";
-}
-
-@GetMapping("/admin")
-public String admin() {
-    return "admin";
-}
+    public String login() {
+        return "login";
+    }
+    // Página de administración
+    @GetMapping("/admin")
+    public String admin() {
+        return "redirect:/admin/usuarios";
+    }
 }

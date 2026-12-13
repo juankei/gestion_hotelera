@@ -6,11 +6,11 @@ public class Room {
     private int id;
     private int hotelId;
     private String number;
-    private String type;            // "SENCILLA", "DOBLE", "SUITE"...
+    private String type;           
     private int maxCapacity;
     private BigDecimal pricePerNight;
     private String description;
-    private boolean active;         // false = fuera de servicio
+    private boolean active;        
 
     public Room(int id, int hotelId, String number, String type,
                 int maxCapacity, BigDecimal pricePerNight, String description) {

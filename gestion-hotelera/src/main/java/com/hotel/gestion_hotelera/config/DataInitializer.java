@@ -27,7 +27,7 @@ public class DataInitializer implements CommandLineRunner {
         Hotel marAzul = hotelRepository.save(new Hotel(0, "Mar Azul", "Palma", 4));
         Hotel costaNorte = hotelRepository.save(new Hotel(0, "Costa Norte", "Alcúdia", 3));
 
-        
+        // Habitaciones
         roomRepository.save(new Room(0, marAzul.getId(), "101", "SENCILLA", 1,
                 new BigDecimal("60.00"), "Vista interior"));
         roomRepository.save(new Room(0, marAzul.getId(), "102", "DOBLE", 2,

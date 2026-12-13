@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar('')}"></div>
+
+    <main class="page">
+        <h1 th:switch="${status}">
+            <span th:case="403">Acceso denegado</span>
+            <span th:case="404">Página no encontrada</span>
+            <span th:case="409">Operación no permitida</span>
+            <span th:case="*">Solicitud no válida</span>
+        </h1>
+
+        <p th:switch="${status}">
+            <span th:case="403">No tienes permiso para acceder a esta página o realizar esta operación.</span>
+            <span th:case="404">Lo que buscas no existe o ya no está disponible.</span>
+            <span th:case="*"
+                  th:text="${#strings.isEmpty(message)} ? 'Revisa los datos e inténtalo de nuevo.' : ${message}"></span>
+        </p>
+
+        <p><small>Código de error: <span th:text="${status}"></span></small></p>
+        <p><a th:href="@{/}">Volver al inicio</a></p>
+    </main>
+</body>
+</html>

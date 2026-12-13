@@ -56,7 +56,7 @@ public class RoomService {
 
     // Actualizar los datos de una habitación existente, comprobando permisos
     public Room update(String email, int roomId, RoomForm form) {
-        Room room = getForManagement(email, roomId);   // comprueba permiso sobre SU hotel
+        Room room = getForManagement(email, roomId);   
 
         String number = form.getNumber().trim();
         if (roomRepository.existsByHotelIdAndNumberExcluding(room.getHotelId(), number, roomId)) {
@@ -65,12 +65,12 @@ public class RoomService {
         room.setNumber(number);
         room.setType(form.getType().trim());
         room.setMaxCapacity(form.getMaxCapacity());
-        room.setPricePerNight(form.getPricePerNight());   // las reservas ya hechas conservan su precio
+        room.setPricePerNight(form.getPricePerNight());   
         room.setDescription(form.getDescription());
         return roomRepository.save(room);
     }
 
-    // Retirar una habitación (dejarla fuera de servicio), si no tiene reservas vigentes que la bloqueen
+    // Retirar una habitación  si no tiene reservas vigentes que la bloqueen
     public void retire(String email, int roomId) {
         Room room = getForManagement(email, roomId);
         LocalDate today = LocalDate.now();

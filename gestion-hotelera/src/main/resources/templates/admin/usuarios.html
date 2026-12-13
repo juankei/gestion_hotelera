@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Usuarios</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar('usuarios')}"></div>
+
+    <main class="page">
+        <h1>Usuarios</h1>
+        <p th:if="${success}" th:text="${success}" style="color:green"></p>
+        <p th:if="${error}" th:text="${error}" style="color:red"></p>
+
+        <p><a th:href="@{/admin/usuarios/nuevo}">Nueva cuenta de recepcionista o administrador</a></p>
+
+        <table border="1" cellpadding="6">
+            <tr>
+                <th>Nº</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th>
+                <th>Registro</th><th>Hoteles asignados</th><th>Acciones</th>
+            </tr>
+            <tr th:each="u : ${users}">
+                <td th:text="${u.id}"></td>
+                <td th:text="${u.name}"></td>
+                <td th:text="${u.email}"></td>
+                <td th:text="${u.role}"></td>
+                <td th:text="${u.active} ? 'Activa' : 'Desactivada'"></td>
+                <td th:text="${u.registrationDate}"></td>
+                <td>
+                    <span th:if="${u.role.name() == 'RECEPCIONISTA'}">
+                            <span th:text="${#sets.size(u.assignedHotelIds)}"></span>
+                    
+                        <span th:if="${#sets.isEmpty(u.assignedHotelIds)}">(ninguno)</span>
+                    </span>
+                </td>
+                <td>
+                    <form th:if="${u.active}" th:action="@{/admin/usuarios/{id}/desactivar(id=${u.id})}"
+                          method="post" style="display:inline">
+                        <button type="submit">Desactivar</button>
+                    </form>
+                    <form th:unless="${u.active}" th:action="@{/admin/usuarios/{id}/activar(id=${u.id})}"
+                          method="post" style="display:inline">
+                        <button type="submit">Activar</button>
+                    </form>
+                    <a th:if="${u.role.name() == 'RECEPCIONISTA'}"
+                       th:href="@{/admin/usuarios/{id}/hoteles(id=${u.id})}">Asignar hoteles</a>
+                </td>
+            </tr>
+        </table>
+
+        <p class="back-link"><a th:href="@{/}">&larr; Volver al inicio</a></p>
+    </main>
+</body>
+</html>

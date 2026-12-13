@@ -33,7 +33,7 @@ public class CatalogService {
         this.hotelRepository = hotelRepository;
         this.reservationService = reservationService;
     }
-
+    // Buscar hoteles activos
     public List<Hotel> findActiveHotels() {
         List<Hotel> activeHotels = new ArrayList<>();
 
@@ -45,7 +45,7 @@ public class CatalogService {
 
         return activeHotels;
     }
-
+    // Buscar habitaciones que cumplan con los filtros de búsqueda y estén disponibles
     public List<RoomResult> search(RoomSearchForm f) {
         validate(f);
         List<RoomResult> results;
@@ -95,12 +95,20 @@ public class CatalogService {
 
     // Todos los filtros se aplican a la vez; los vacíos se ignoran
     private boolean matchesFilters(Room r, RoomSearchForm f) {
-        // Filtros de búsqueda: hotel, tipo, capacidad, precio
+        
+        // Filtro por hotel
         if (f.getHotelId() != null && r.getHotelId() != f.getHotelId()) return false;
-        if (f.getType() != null && !f.getType().isBlank()
-                && !r.getType().equalsIgnoreCase(f.getType())) return false;
+
+        // Filtro por tipo de habitación
+        if (f.getType() != null && !f.getType().isBlank()&& !r.getType().equalsIgnoreCase(f.getType())) return false;
+        
+        // Filtro por capacidad
         if (f.getGuests() != null && r.getMaxCapacity() < f.getGuests()) return false;
+        
+        // Filtro por precio mínimo
         if (f.getMinPrice() != null && r.getPricePerNight().compareTo(f.getMinPrice()) < 0) return false;
+        
+        // Filtro por precio máximo
         if (f.getMaxPrice() != null && r.getPricePerNight().compareTo(f.getMaxPrice()) > 0) return false;
 
         // Disponibilidad: depende de las fechas y de las reservas existentes
@@ -109,45 +117,59 @@ public class CatalogService {
         }
         return true;
     }
-
+    
+    // Construye un comparador para ordenar los resultados según el criterio de ordenación
     private Comparator<RoomResult> buildComparator(String sort) {
-
+        // Comparador por precio ascendente o descendente, o por defecto por nombre de hotel y número de habitación
         if ("asc".equals(sort)) {
             return Comparator.comparing(rr -> rr.getRoom().getPricePerNight());
         }
-
+        // comparador por precio descendente
         if ("desc".equals(sort)) {
             return Comparator.comparing((RoomResult rr) -> rr.getRoom().getPricePerNight()).reversed();
         }
-
+        // comparador por defecto: nombre de hotel y número de habitación
         return Comparator.comparing((RoomResult rr) -> rr.getHotel().getName())
                 .thenComparing(rr -> rr.getRoom().getNumber());
     }
 
+    // Valida los datos del formulario de búsqueda de habitaciones
     private void validate(RoomSearchForm f) {
+        BigDecimal min;
+        BigDecimal max;
+        boolean hasIn;
+        boolean hasOut;
+        
+        // Validar que la capacidad sea al menos 1
         if (f.getGuests() != null && f.getGuests() < 1) {
             throw new InvalidDataException("La capacidad debe ser al menos 1");
         }
-        BigDecimal min = f.getMinPrice();
-        BigDecimal max = f.getMaxPrice();
-        
+        // Validar que los precios no sean negativos y que el mínimo no sea mayor que el máximo
+        min = f.getMinPrice();
+        max = f.getMaxPrice();
+
+        // Validar que los precios no sean negativos 
         if ((min != null && min.signum() < 0) || (max != null && max.signum() < 0)) {
             throw new InvalidDataException("Los precios no pueden ser negativos");
         }
+        // Validar que el precio mínimo no sea mayor que el máximo
         if (min != null && max != null && min.compareTo(max) > 0) {
             throw new InvalidDataException("El precio mínimo no puede ser mayor que el máximo");
         }
-        boolean hasIn = f.getCheckIn() != null;
-        boolean hasOut = f.getCheckOut() != null;
+        // Validar que las fechas de entrada y salida estén presentes y sean coherentes
+        hasIn = f.getCheckIn() != null;
+        hasOut = f.getCheckOut() != null;
+        // Validar que si se indica una fecha de entrada, también se indique la de salida y viceversa
         if (hasIn != hasOut) {
             throw new InvalidDataException("Indica la fecha de entrada y la de salida");
         }
+        // Validar que la fecha de entrada no sea posterior a la de salida
         if (hasIn) {
             reservationService.validateDates(f.getCheckIn(), f.getCheckOut());
         }
     }
 
-    // Detalle público: solo habitaciones activas de hoteles activos
+    // Obtiene una habitación visible (activa) junto con su hotel visible (activo) por ID de habitación
     public RoomResult getVisibleRoom(int roomId) {
 
         // Buscar la habitación
